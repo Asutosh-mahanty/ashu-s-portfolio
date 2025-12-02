@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Asutosh Mahanty — Interactive Journey</title>
+
+  <!-- GSAP CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+  <style>
+    /* ---------- Reset & fonts ---------- */
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;400;600&display=swap');
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial;
+      background: linear-gradient(180deg,#05040b,#0b0820);
+      color:#e6eef8;
+      overflow-x:hidden;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+    a{color:inherit;text-decoration:none}
+
+    /* ---------- Layout ---------- */
+    .container{max-width:1200px;margin:0 auto;padding:24px}
+    header{
+      display:flex;align-items:center;justify-content:space-between;padding:12px 0;
+      position:sticky;top:0;z-index:40;background:linear-gradient(180deg,rgba(0,0,0,0.25),transparent);
+      backdrop-filter: blur(6px);
+    }
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{
+      width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#7befff,#6a6aff);
+      display:flex;align-items:center;justify-content:center;font-weight:700;font-family:'Orbitron';
+      color:#05040b;box-shadow:0 6px 18px rgba(106,106,255,0.12)
+    }
+    nav a{margin-left:18px;font-weight:600;opacity:0.9}
+
+    /* ---------- Day/Night Toggle & sky ---------- */
+    .toggle-btn{cursor:pointer;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,0.06);display:flex;gap:8px;align-items:center}
+    .sky{
+      position:fixed;inset:0;z-index:-1;pointer-events:none;transition:background 0.5s ease;
+      display:flex;align-items:flex-start;justify-content:center;
+      overflow:hidden;
+    }
+    /* Day */
+    .sky.day{background:linear-gradient(180deg,#bfe9ff 0%, #74c6ff40 30%, rgba(11,8,32,0.0) 60%)}
+    .sky.night{background:linear-gradient(180deg,#020015 0%, #060018 40%, #0b0820 100%)}
+
+    /* Clouds / Sun / Moon */
+    .sun, .moon {position:absolute;top:40px;right:80px;width:120px;height:120px;border-radius:50%;transform:translateZ(0);box-shadow:0 20px 60px rgba(123,239,255,0.08)}
+    .sun{background:radial-gradient(circle at 30% 30%, #fff7b0, #ffd86b 50%, #ffb84d 100%);opacity:1}
+    .moon{background:radial-gradient(circle at 40% 35%, #f6f7ff, #bfc7ff 60%);opacity:0;transform:translateY(-10px) scale(0.9)}
+    .cloud{position:absolute;top:60px;left:40px;width:220px;height:60px;border-radius:40px;background:rgba(255,255,255,0.85);filter:blur(8px);opacity:0.95}
+    .cloud.c2{left:auto;right:20px;top:120px;width:260px;height:72px;opacity:0.9}
+    .stars{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 0.5s;}
+    .star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 8px rgba(255,255,255,0.8);opacity:0.85}
+
+    /* ---------- Intro cinematic ---------- */
+    .intro{
+      height:92vh;min-height:560px;display:flex;align-items:center;justify-content:center;
+      text-align:center;padding:24px;position:relative;
+    }
+    .terminal{
+      background:linear-gradient(180deg,rgba(1,6,18,0.72),rgba(0,0,0,0.48));
+      border-radius:12px;padding:28px;width:min(900px,94%);max-width:1100px;border:1px solid rgba(255,255,255,0.04);
+      box-shadow:0 30px 80px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.02)
+    }
+    .type-area{font-family:monospace;background:transparent;color:#a5f3fc;text-align:left;min-height:72px;font-size:18px;line-height:1.4}
+    .prompt{color:#6ff0b8}
+
+    /* 3D name reveal */
+    .name3d{
+      margin-top:18px;font-family:'Orbitron';font-size:44px;letter-spacing:4px;color:#fff;
+      transform-style:preserve-3d;display:inline-block;padding:8px 18px;border-radius:10px;
+      background:linear-gradient(90deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));
+      box-shadow:0 12px 30px rgba(0,0,0,0.45)
+    }
+    .subtitle{margin-top:8px;font-weight:600;color:#cfeefe;opacity:0.95}
+
+    /* ---------- Main Sections ---------- */
+    section{padding:80px 0;border-top:1px solid rgba(255,255,255,0.02)}
+    .section-title{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+    .section-title h2{font-family:'Orbitron';letter-spacing:2px;font-size:20px}
+    .timeline{position:relative;height:420px;background:linear-gradient(180deg,rgba(255,255,255,0.01),transparent);border-radius:14px;padding:18px;overflow:hidden}
+    .galaxy{position:absolute;inset:0}
+    .star-node{position:absolute;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle,#fff,#c4f3ff 60%);box-shadow:0 0 20px rgba(100,200,255,0.14);cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .star-label{display:none;position:absolute;top:110%;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.6);padding:6px 10px;border-radius:8px;font-size:12px}
+
+    /* Skill reactor */
+    .reactor{display:flex;align-items:center;justify-content:center;height:360px;position:relative}
+    .reactor-hub{width:110px;height:110px;border-radius:999px;background:linear-gradient(135deg,#7befff,#6a6aff);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:'Orbitron';color:#05040b;box-shadow:0 20px 60px rgba(106,106,255,0.12)}
+    .skill{position:absolute;width:92px;height:92px;border-radius:999px;background:rgba(255,255,255,0.03);display:flex;align-items:center;justify-content:center;font-weight:600;cursor:pointer;transition:transform .18s;backdrop-filter: blur(6px)}
+    .skill:hover{transform:scale(1.06)}
+    .skill .percent{display:block;font-size:11px;margin-top:6px;opacity:0.9}
+
+    /* Project lab */
+    .projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+    .proj{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:14px;border-radius:12px;height:220px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.03)}
+    .proj .terminal-header{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+    .dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,0.12)}
+    .proj .log{font-family:monospace;font-size:13px;color:#bfefff;min-height:92px;overflow:auto}
+    .proj .actions{position:absolute;right:10px;bottom:12px;display:flex;gap:8px}
+    .btn{padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.06);cursor:pointer;font-weight:600}
+
+    /* Hologram modal */
+    .holo{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(2,2,6,0.6),rgba(2,2,6,0.85));backdrop-filter:blur(8px);z-index:60;opacity:0;pointer-events:none}
+    .holo .panel{width:min(920px,96%);height:min(640px,86%);background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:12px;padding:18px;position:relative;box-shadow:0 40px 120px rgba(2,2,6,0.8)}
+    .holo.open{opacity:1;pointer-events:auto}
+
+    /* Chatbot */
+    .chat-toggle{position:fixed;right:20px;bottom:20px;z-index:70}
+    .chat-btn{background:linear-gradient(135deg,#7befff,#6a6aff);padding:12px;border-radius:50%;width:64px;height:64px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 18px 50px rgba(106,106,255,0.12)}
+    .chat-window{position:fixed;right:20px;bottom:100px;width:320px;height:420px;background:linear-gradient(180deg,rgba(3,6,12,0.92),rgba(6,12,24,0.92));border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;z-index:80;box-shadow:0 40px 120px rgba(0,0,0,0.6);transform:translateY(18px);opacity:0;pointer-events:none}
+    .chat-window.open{opacity:1;pointer-events:auto;transform:none}
+    .chat-log{flex:1;overflow:auto;padding:8px;border-radius:8px;background:linear-gradient(180deg,rgba(255,255,255,0.01),transparent)}
+    .bubble{display:inline-block;padding:8px 10px;border-radius:12px;margin:8px 0;max-width:80%}
+    .bubble.user{background:#7befff;color:#05121a;align-self:flex-end}
+    .bubble.bot{background:#0b1630;color:#dff6ff;align-self:flex-start}
+
+    /* Achievement gallery */
+    .achievements{height:360px;display:flex;align-items:center;overflow-x:auto;gap:18px;padding:12px}
+    .card{min-width:280px;height:300px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:12px;border:1px solid rgba(255,255,255,0.03);display:flex;flex-direction:column;justify-content:space-between}
+
+    /* Quotes */
+    .quote{font-size:20px;font-weight:600;min-height:66px}
+
+    /* Contact console */
+    .contact-console{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+    .console-left{flex:1;min-width:260px}
+    .console-right{width:360px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:14px;border-radius:12px}
+    .field{display:block;width:100%;margin-bottom:8px;padding:10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.02);color:inherit}
+    .send-btn{background:linear-gradient(135deg,#90f3ff,#8a82ff);padding:10px;border-radius:10px;border:none;font-weight:700;cursor:pointer}
+
+    /* Footer */
+    footer{padding:40px 0;text-align:center;color:#9fcfe9;font-size:14px}
+    pre.source{display:inline-block;text-align:left;background:rgba(0,0,0,0.45);padding:12px;border-radius:8px;color:#e6faff;max-width:900px;overflow:auto}
+
+    /* Responsive */
+    @media (max-width:860px){
+      .name3d{font-size:34px}
+      .reactor{height:300px}
+    }
+  </style>
+</head>
+<body class="night">
+  <div class="sky night" id="sky">
+    <div class="sun" id="sun" style="transform: translateY(-30px) scale(0.7); opacity:0"></div>
+    <div class="moon" id="moon" style="transform: translateY(0) scale(1); opacity:1"></div>
+    <div class="cloud" id="cloud1" style="opacity:0.0"></div>
+    <div class="cloud c2" id="cloud2" style="opacity:0.0"></div>
+    <div class="stars" id="stars"></div>
+  </div>
+
+  <header class="container">
+    <div class="brand">
+      <div class="logo">AM</div>
+      <div>
+        <div style="font-weight:700">Asutosh Mahanty</div>
+        <div style="font-size:12px;color:#bfe8ff">Full Stack Innovator & UI Storyteller</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <nav class="desktop-nav" style="display:none">
+        <a href="#about">About</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#contact">Contact</a>
+      </nav>
+
+      <div class="toggle-btn" id="toggleMode">
+        <span id="modeIcon">🌙</span>
+        <span style="font-weight:700;margin-left:6px">Mode</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== Intro cinematic ===== -->
+  <main>
+    <section class="intro">
+      <div class="terminal">
+        <div class="type-area">
+          <div class="prompt">&gt; <span id="typed"></span><span id="cursor">▊</span></div>
+          <div style="margin-top:16px;">
+            <div class="name3d" id="name3d">ASUTOSH MAHANTY</div>
+            <div class="subtitle">Full Stack Innovator & UI Storyteller</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Timeline Universe ===== -->
+    <section id="about" class="container">
+      <div class="section-title"><h2>TIMELINE UNIVERSE</h2></div>
+      <div class="timeline" id="timeline">
+        <div class="galaxy" id="galaxy"></div>
+      </div>
+    </section>
+
+    <!-- ===== Skill Reactor ===== -->
+    <section id="skills" class="container">
+      <div class="section-title"><h2>THE SKILL REACTOR ⚡</h2></div>
+      <div class="reactor" id="reactor">
+        <div class="reactor-hub" id="reactorHub">CORE</div>
+        <!-- skill nodes (positions will be set by JS) -->
+      </div>
+      <div style="text-align:center;margin-top:12px;font-size:13px;color:#cfeefe">My skills don't just exist — they interact.</div>
+    </section>
+
+    <!-- ===== Project Simulation Lab ===== -->
+    <section id="projects" class="container">
+      <div class="section-title"><h2>PROJECT SIMULATION LAB 🧪</h2></div>
+      <div class="projects-grid" id="projectsGrid">
+        <!-- sample projects appended via JS -->
+      </div>
+    </section>
+
+    <!-- Hologram preview -->
+    <div class="holo" id="holo">
+      <div class="panel" id="holoPanel">
+        <button id="closeHolo" class="btn" style="position:absolute;right:14px;top:14px">CLOSE</button>
+        <div id="holoContent" style="height:100%;display:flex;flex-direction:column;gap:12px">
+          <!-- content filled by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Chatbot -->
+    <div class="chat-toggle">
+      <div class="chat-btn" id="chatBtn" title="Talk with Asutosh">🤖</div>
+    </div>
+    <div class="chat-window" id="chatWindow" aria-hidden="true">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>Talk with Asutosh</strong>
+        <button id="closeChat" class="btn" style="background:transparent">X</button>
+      </div>
+      <div class="chat-log" id="chatLog"></div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <input id="chatInput" class="field" placeholder="Ask about my projects, skills, fun facts..." />
+        <button id="chatSend" class="send-btn">Send</button>
+      </div>
+    </div>
+
+    <!-- Achievements -->
+    <section class="container">
+      <div class="section-title"><h2>ACHIEVEMENT GALLERY 🏆</h2></div>
+      <div class="achievements" id="achievements">
+        <!-- cards via JS -->
+      </div>
+    </section>
+
+    <!-- Quotes -->
+    <section class="container">
+      <div class="section-title"><h2>MY CODE, MY BELIEF 💭</h2></div>
+      <div class="quote" id="quoteLine">“I don’t just write code — I build digital emotions.”</div>
+    </section>
+
+    <!-- Contact Portal -->
+    <section id="contact" class="container">
+      <div class="section-title"><h2>CONTACT PORTAL 🌌</h2></div>
+      <div class="contact-console">
+        <div class="console-left">
+          <div style="margin-bottom:8px">Send a transmission — I’ll decode it soon.</div>
+          <input id="nameInput" class="field" placeholder="Your name" />
+          <input id="emailInput" class="field" placeholder="Email" />
+          <textarea id="messageInput" class="field" placeholder="Write your message..." rows="6"></textarea>
+          <button id="sendTransmit" class="send-btn">Send Transmission</button>
+        </div>
+        <div class="console-right">
+          <div style="font-weight:700;margin-bottom:8px">Console Preview</div>
+          <div style="font-family:monospace;font-size:13px;color:#bfefff;min-height:140px;padding:8px;border-radius:8px;background:rgba(255,255,255,0.01)">
+            &gt; awaiting transmission...
+          </div>
+          <div style="margin-top:12px;font-size:13px;color:#9fcfe9">After sending you'll see an animated transmission and a confirmation message.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <div style="margin-bottom:12px">The Source Code of Me</div>
+      <pre class="source">
+const Asutosh = {
+  name: "Asutosh Mahanty",
+  passion: "Building experiences that connect design and logic",
+  coffeeLevel: "80%",
+  currentlyLearning: ["Java", "JavaScript", "html","css"],
+  motto: "Code. Create. Inspire."
+};
+      </pre>
+    </footer>
+  </main>
+
+  <!-- Background audio (will play after user interaction) -->
+  <audio id="bgAudio" loop>
+    <source src="https://cdn.freesound.org/previews/579/579955_10697296-lq.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+
+
+
+const Asutosh = {
+  name: "Asutosh Mahanty",
+  passion: "Building experiences that connect design and logic",
+  coffeeLevel: "80%",
+  currentlyLearning: ["Java", "JavaScript", "html","css"],
+  motto: "Code. Create. Inspire."
+};
+
+
+
+
+
+    /* ---------- Utilities & initial state ---------- */
+    gsap.registerPlugin(gsap.utils, ScrollTrigger);
+
+    const state = { mode: 'night' }; // 'day' or 'night'
+
+    // Stars generator for night sky
+    const starsEl = document.getElementById('stars');
+    for (let i=0;i<60;i++){
+      const s = document.createElement('div');
+      s.className='star';
+      s.style.left = (Math.random()*100) + '%';
+      s.style.top = (Math.random()*100) + '%';
+      s.style.opacity = 0.6 + Math.random()*0.4;
+      s.style.transform = 'scale(' + (0.4 + Math.random()*1.6) + ')';
+      starsEl.appendChild(s);
+    }
+
+    const sky = document.getElementById('sky');
+    const sun = document.getElementById('sun');
+    const moon = document.getElementById('moon');
+    const cloud1 = document.getElementById('cloud1');
+    const cloud2 = document.getElementById('cloud2');
+
+    // Mode toggle
+    document.getElementById('toggleMode').addEventListener('click',()=> {
+      state.mode = (state.mode === 'night') ? 'day' : 'night';
+      applyMode();
+      // start audio on first explicit click
+      try { document.getElementById('bgAudio').play().catch(()=>{}); } catch(e){}
+    });
+
+    function applyMode(){
+      if(state.mode === 'day'){
+        document.body.classList.remove('night'); document.body.classList.add('day');
+        sky.classList.remove('night'); sky.classList.add('day');
+        gsap.to(sun,{opacity:1,scale:1.0,y:0,duration:0.8});
+        gsap.to(moon,{opacity:0,scale:0.8,duration:0.8});
+        gsap.to([cloud1,cloud2],{opacity:0.95,duration:0.8});
+        gsap.to(starsEl,{opacity:0,duration:0.8});
+        document.getElementById('modeIcon').textContent='☀️';
+      } else {
+        document.body.classList.remove('day'); document.body.classList.add('night');
+        sky.classList.remove('day'); sky.classList.add('night');
+        gsap.to(sun,{opacity:0,scale:0.7,duration:0.8});
+        gsap.to(moon,{opacity:1,scale:1.0,y:0,duration:0.8});
+        gsap.to([cloud1,cloud2],{opacity:0,duration:0.6});
+        gsap.to(starsEl,{opacity:1,duration:0.8});
+        document.getElementById('modeIcon').textContent='🌙';
+      }
+    }
+    // initial mode
+    applyMode();
+
+    /* ---------- Cinematic typing & 3D reveal ---------- */
+    const lines = [
+      'Initializing portfolio...',
+      'Loading creativity...',
+      'Developer mode: ACTIVE 🚀'
+    ];
+    const typedEl = document.getElementById('typed');
+    const cursor = document.getElementById('cursor');
+    const name3d = document.getElementById('name3d');
+
+    async function typeLines() {
+      for (let i=0;i<lines.length;i++){
+        await typeText(lines[i]);
+        await sleep(420);
+        typedEl.innerHTML += '<br/>';
+      }
+      await sleep(300);
+      // Reveal 3D name with GSAP animation
+      gsap.fromTo(name3d,{rotationX:80,scale:0.7,opacity:0,y:30},{rotationX:0,scale:1,opacity:1,y:0,duration:1.2,ease:'power3.out'});
+      // Fade cursor
+      gsap.to(cursor,{opacity:0,duration:0.8,delay:0.5});
+    }
+    function typeText(text){
+      return new Promise((res)=>{
+        let i=0; typedEl.innerHTML += ''; const t = setInterval(()=>{
+          typedEl.innerHTML += text.charAt(i);
+          i++;
+          if(i>=text.length){ clearInterval(t); res(); }
+        }, 34);
+      });
+    }
+    function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+    typeLines();
+
+    /* ---------- Timeline Universe (galaxy) ---------- */
+    const galaxy = document.getElementById('galaxy');
+    // sample milestones
+    const milestones = [
+      { year:2019, title:'pathanisamant scholarship', tech:['MATH'], note:'1st sartificate' },
+      { year:2020, title:'District level Kabbadi Team Selection', tech:['raider','right-corner'], note:'eliminated that stage' },
+      { year:2023, title:'runners up in annual cricket sports', tech:['batting','fielding'], note:'sad day for us' },
+      { year:2024, title:'Java Foundations', tech:['java','sublime text',], note:'started learning' },
+      { year:2024, title:'fullstack foundations', tech:['oracle','mysql'], note:'Focus on my 1st java application' },
+      { year:2025, title:'chammpion in annual cricket sports ', tech:['batting','fielding',], note:'most memorable day' },
+     
+    ];
+    // position stars pseudo-randomly
+    milestones.forEach((m,idx)=>{
+      const el = document.createElement('div');
+      el.className='star-node';
+      el.style.left = (10 + (idx*14) + Math.random()*18) + '%';
+      el.style.top = (10 + (idx*11) + Math.random()*14) + '%';
+      el.dataset.info = JSON.stringify(m);
+      el.innerHTML = '<div class="star-dot" style="width:6px;height:6px;border-radius:50%;background:transparent"></div>';
+      const label = document.createElement('div'); label.className='star-label'; label.textContent = m.year + ' — ' + m.title;
+      el.appendChild(label);
+      galaxy.appendChild(el);
+
+      el.addEventListener('mouseenter', ()=> {
+        gsap.to(el,{scale:1.2,duration:0.2});
+        label.style.display='block';
+      });
+      el.addEventListener('mouseleave', ()=> {
+        gsap.to(el,{scale:1,duration:0.2});
+        label.style.display='none';
+      });
+      el.addEventListener('click', ()=> {
+        const info = JSON.parse(el.dataset.info);
+        openMilestoneModal(info);
+      });
+    });
+
+    function openMilestoneModal(info){
+      const modal = document.createElement('div');
+      modal.style.position='fixed';modal.style.inset='0';modal.style.background='rgba(0,0,0,0.6)';
+      modal.style.display='flex';modal.style.alignItems='center';modal.style.justifyContent='center';modal.style.zIndex=90;
+      const card = document.createElement('div');
+      card.style.width='min(880px,94%)';card.style.background='linear-gradient(180deg,rgba(255,255,255,0.02),transparent)';
+      card.style.padding='22px';card.style.borderRadius='12px';card.style.fontFamily='Poppins';
+      card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center">
+        <strong style="font-family:Orbitron">${info.year} — ${info.title}</strong>
+        <button class="btn close" style="background:transparent">Close</button>
+      </div>
+      <div style="margin-top:12px;color:#cfeefe">
+        <div><strong>Story:</strong> ${info.note}</div>
+        <div style="margin-top:8px"><strong>Technologies:</strong> ${info.tech.join(', ')}</div>
+        <div style="margin-top:8px"><em>Fun fact:</em> "${info.year} — Learned to fail fast and rebuild smarter"</div>
+      </div>`;
+      modal.appendChild(card);
+      document.body.appendChild(modal);
+      card.querySelector('.close').addEventListener('click', ()=>modal.remove());
+      modal.addEventListener('click',(e)=>{ if(e.target===modal) modal.remove(); });
+      gsap.fromTo(card,{y:40,opacity:0},{y:0,opacity:1,duration:0.45,ease:'power3.out'});
+    }
+
+    /* ---------- Skill Reactor ---------- */
+    const reactor = document.getElementById('reactor');
+    const skills = [
+      {name:'HTML',pct:94},
+      {name:'CSS',pct:90},
+      {name:'JavaScript',pct:92},
+      {name:'React',pct:86},
+      {name:'Java',pct:80},
+      {name:'Node',pct:78},
+    ];
+    // polar coords to position nodes
+    const centerX = reactor.clientWidth/2;
+    const centerY = reactor.clientHeight/2;
+    const radius = 150;
+    skills.forEach((s,i)=>{
+      const angle = (i/skills.length)*Math.PI*2;
+      const el = document.createElement('div');
+      el.className='skill';
+      el.style.left = (50 + Math.cos(angle)*40) + '%';
+      el.style.top = (50 + Math.sin(angle)*36) + '%';
+      el.innerHTML = `<div style="text-align:center">
+        <div style="font-weight:700">${s.name}</div>
+        <div class="percent">${s.pct}%</div>
+      </div>`;
+      el.dataset.name = s.name;
+      el.dataset.pct = s.pct;
+      reactor.appendChild(el);
+
+      el.addEventListener('mouseenter', ()=> {
+        // pulse animation
+        gsap.to(el,{scale:1.14,duration:0.18});
+        // show relation: light up related nodes
+        highlightChain(s.name);
+      });
+      el.addEventListener('mouseleave', ()=> {
+        gsap.to(el,{scale:1,duration:0.18});
+        clearHighlight();
+      });
+      el.addEventListener('click', ()=> {
+        // click causes chain reaction: light up related chain
+        triggerChain(s.name);
+      });
+    });
+
+    function highlightChain(name){
+      const nodes = document.querySelectorAll('.skill');
+      nodes.forEach(n=>{
+        if(n.dataset.name === name) {
+          gsap.to(n,{background:'linear-gradient(135deg,rgba(123,239,255,0.16),rgba(106,106,255,0.18))',duration:0.18});
+        } else {
+          gsap.to(n,{background:'rgba(255,255,255,0.02)',duration:0.18});
+        }
+      });
+    }
+    function clearHighlight(){
+      document.querySelectorAll('.skill').forEach(n=>{
+        gsap.to(n,{background:'rgba(255,255,255,0.03)',duration:0.2});
+      });
+    }
+    function triggerChain(name){
+      // simple chain mapping
+      const map = {
+        'HTML':['CSS','JavaScript'],
+        'CSS':['HTML','React'],
+        'JavaScript':['React','Node'],
+        'React':['JavaScript','CSS'],
+        'Java':['Node'],
+        'Node':['JavaScript','Java']
+      };
+      const chain = map[name] || [];
+      // animate sequence
+      const nodes = Array.from(document.querySelectorAll('.skill'));
+      const origin = nodes.find(n=>n.dataset.name===name);
+      gsap.to(origin,{scale:1.18,duration:0.15});
+      chain.forEach((c,i)=>{
+        const n = nodes.find(x=>x.dataset.name===c);
+        if(n){
+          gsap.to(n,{scale:1.12,delay:0.12*(i+1),duration:0.18});
+          gsap.to(n,{scale:1,delay:0.12*(i+2),duration:0.18});
+        }
+      });
+      gsap.to(origin,{scale:1,delay:0.7,duration:0.2});
+    }
+
+    /* ---------- Project Simulation Lab (cards & hologram) ---------- */
+    const projects = [
+      {id:'proj1',title:'Text To Voice',mission:'Convert Word To Voice',tech:['HTML','CSS','JS','Firebase'],result:'Get Output In Voice'},
+      {id:'proj2',title:'Tic Tac Toe',mission:'All About MindFresh',tech:['HTML','css','JS'],result:'There are Only One Player Win'},
+      {id:'proj3',title:'Quiz App',mission:'For Better Knowledge',tech:['Java','JDBC','Servlets'],result:'Gain Knowledge'}
+    ];
+    const projectsGrid = document.getElementById('projectsGrid');
+    projects.forEach(p=>{
+      const card = document.createElement('div'); card.className='proj';
+      card.innerHTML = `
+        <div class="terminal-header">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        </div>
+        <div style="font-weight:700;margin-bottom:8px">${p.title}</div>
+        <div class="log" id="${p.id}-log">&gt; Mission: ${p.mission}<br>&gt; Tech: ${p.tech.join(', ')}<br>&gt; Result: ${p.result}</div>
+        <div class="actions">
+          <button class="btn preview" data-id="${p.id}" style="back">Preview</button>
+          <button class="btn dev" data-id="${p.id}">Developer Mode</button>
+        </div>
+      `;
+      projectsGrid.appendChild(card);
+    });
+    // hologram actions
+    document.querySelectorAll('.proj .preview').forEach(b=>{
+      b.addEventListener('click', (e)=> openHolo(e.target.dataset.id));
+    });
+    document.querySelectorAll('.proj .dev').forEach(b=>{
+      b.addEventListener('click', (e)=> openHolo(e.target.dataset.id,true));
+    });
+
+    const holo = document.getElementById('holo');
+    const holoContent = document.getElementById('holoContent');
+    document.getElementById('closeHolo').addEventListener('click', closeHolo);
+    function openHolo(id,devMode=false){
+      const p = projects.find(x=>x.id===id);
+      holoContent.innerHTML = `<div style="display:flex;gap:12px;align-items:center">
+        <div style="width:88px;height:88px;border-radius:12px;background:linear-gradient(135deg,#7befff,#6a6aff);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:Orbitron;color:#05040b">${p.title.split(' ')[0]}</div>
+        <div>
+          <div style="font-weight:700">${p.title}</div>
+          <div style="font-size:13px;color:#cfeefe;margin-top:6px">Mission: ${p.mission}</div>
+          <div style="font-size:13px;color:#cfeefe;margin-top:6px">Tech: ${p.tech.join(', ')}</div>
+        </div>
+      </div>
+      <div style="flex:1;display:flex;align-items:center;justify-content:center">
+        <div style="width:90%;height:220px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);display:flex;align-items:center;justify-content:center;font-family:monospace;">
+          ${devMode ? `<div><strong>Developer Mode</strong><br/><small>Showing stack traces & live metrics (simulated)</small></div>` : `<div><strong>Hologram Preview</strong><br/><small>Interactive demo (simulated preview)</small></div>`}
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn close" style="background-color="orange"">Close</button>
+        <a class="btn" href="#" onclick="alert('Open live demo in new tab (simulate)');return false">Open Demo</a>
+      </div>`;
+      holo.classList.add('open');
+      holo.querySelector('.close').addEventListener('click', closeHolo);
+      gsap.fromTo(holoContent,{y:20,opacity:0},{y:0,opacity:1,duration:0.45});
+    }
+    function closeHolo(){ holo.classList.remove('open'); }
+
+    /* ---------- Simple portfolio-trained Chatbot (canned responses) ---------- */
+    const chatBtn = document.getElementById('chatBtn');
+    const chatWindow = document.getElementById('chatWindow');
+    const chatLog = document.getElementById('chatLog');
+    const chatInput = document.getElementById('chatInput');
+    const chatSend = document.getElementById('chatSend');
+    const closeChat = document.getElementById('closeChat');
+
+    chatBtn.addEventListener('click', ()=> openChat());
+    closeChat.addEventListener('click', ()=> closeChatWindow());
+    chatSend.addEventListener('click', sendChat);
+    chatInput.addEventListener('keypress', (e)=>{ if(e.key==='Enter') sendChat();});
+
+    function openChat(){ chatWindow.classList.add('open'); chatWindow.setAttribute('aria-hidden','false'); botReply("Hi! I'm Asutosh's portfolio assistant — ask me about projects, skills or fun facts."); }
+    function closeChatWindow(){ chatWindow.classList.remove('open'); chatWindow.setAttribute('aria-hidden','true'); }
+
+    function appendMessage(text,who='bot'){
+      const b = document.createElement('div'); b.className='bubble ' + (who==='user'?'user':'bot'); b.innerHTML = text;
+      chatLog.appendChild(b); chatLog.scrollTop = chatLog.scrollHeight + 200;
+    }
+
+    function sendChat(){
+      const v = chatInput.value.trim(); if(!v) return;
+      appendMessage(v,'user'); chatInput.value='';
+      // simple rule-based matching to simulate "trained with your portfolio"
+      setTimeout(()=> {
+        let resp = generateReply(v.toLowerCase());
+        botReply(resp);
+      }, 600 + Math.random()*400);
+    }
+
+    function botReply(txt){ appendMessage(txt,'bot'); }
+
+    function generateReply(q){
+      if(/best project|favorite/.test(q)) return "My standout projects include an Odia Matrimony site (cultural matching), a Spotify-like UI with real audio playback, and a Bank Loan Module built in Java.";
+      if(/technolog|stack|tech/i.test(q)) return "I work with HTML, CSS, JavaScript, React, Node, Java (Spring), and I experiment with GSAP and Three.js for rich UIs.";
+      if(/fun|something fun|hobby/i.test(q)) return "I enjoy turning UI ideas into tiny interactive universes — and I drink a lot of coffee ☕️";
+      if(/how to contact|contact|hire/i.test(q)) return "Use the Contact Portal on the page — send a 'transmission' and I'll decode it. Or email me at: asutosh@example.com (demo).";
+      if(/learn|study|advice/i.test(q)) return "Build small projects that solve real problems. Then add motion/interaction — UX + performance = unforgettable work.";
+      return "Great question! Ask about my projects, skills, or a fun fact — I'll respond like Asutosh would.";
+    }
+
+    /* ---------- Achievement gallery fill ---------- */
+    const achievements = [
+      {title:'Certificate — Core Java',desc:'Completed core java course',year:2024},
+      {title:'Certificate — Advance Java',desc:'Built a real-time notes app',year:2024},
+      
+    ];
+    const achEl = document.getElementById('achievements');
+    achievements.forEach(a=>{
+      const c = document.createElement('div'); c.className='card';
+      c.innerHTML = `<div style="font-weight:700">${a.title}</div>
+      <div style="color:#cfeefe;margin-top:8px">${a.desc}</div>
+      <div style="font-size:12px;color:#9fcfe9;margin-top:12px">${a.year}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px">
+        <div style="font-family:monospace;font-size:12px">/:view</div>
+        <button class="btn">View</button>
+      </div>`;
+      achEl.appendChild(c);
+    });
+
+    /* ---------- Quotes typewriter ---------- */
+    const quotes = [
+      'I don’t just write code — I build digital emotions.',
+      'Every bug I fix teaches me something about patience.',
+      'Perfection isn’t my goal. Evolution is.'
+    ];
+    let qi=0;
+    const quoteLine = document.getElementById('quoteLine');
+    function rotateQuotes(){
+      let t = quotes[qi%quotes.length], i=0; quoteLine.textContent='';
+      const intr = setInterval(()=>{ quoteLine.textContent += t.charAt(i); i++; if(i>=t.length){ clearInterval(intr); qi++; setTimeout(rotateQuotes,2200);} }, 34);
+    }
+    rotateQuotes();
+
+    /* ---------- Contact transmission animation ---------- */
+    document.getElementById('sendTransmit').addEventListener('click', async ()=>{
+      const name = document.getElementById('nameInput').value || 'Anonymous';
+      const email = document.getElementById('emailInput').value || 'unknown';
+      const msg = document.getElementById('messageInput').value || '[no message]';
+      // show little animated ship
+      const shell = document.createElement('div'); shell.style.position='fixed';shell.style.right='20px';shell.style.bottom='20px';shell.style.zIndex=100; shell.style.pointerEvents='none';
+      shell.innerHTML = `<div style="width:84px;height:84px;border-radius:12px;background:linear-gradient(135deg,#7befff,#6a6aff);display:flex;align-items:center;justify-content:center;font-weight:700">TX</div>`;
+      document.body.appendChild(shell);
+      gsap.to(shell,{y:-140,opacity:0.95,duration:1.2,ease:'power2.inOut'});
+      await sleep(1000);
+      gsap.to(shell,{scale:0.2,opacity:0,duration:0.6});
+      setTimeout(()=>shell.remove(),1700);
+      // confirmation
+      alert('Transmission received! Asutosh will decode your message soon.');
+      // basic console log (simulate sending)
+      console.log('Transmission:',{name,email,msg});
+    });
+
+    /* ---------- Nice scroll-triggered reveals ---------- */
+    gsap.utils.toArray('section').forEach((sec,i)=>{
+      gsap.from(sec,{y:30,opacity:0,duration:0.7,delay:0.1*i,scrollTrigger:{trigger:sec, start:'top 80%'}});
+    });
+
+    /* ---------- Start background audio after user interaction (fallback safe) ---------- */
+    document.addEventListener('click',function startAudio(){ try{ document.getElementById('bgAudio').play().catch(()=>{}); }catch(e){}; document.removeEventListener('click',startAudio); });
+
+    /* ---------- small responsiveness tweaks ---------- */
+    window.addEventListener('resize', ()=> {
+      // placeholder: in full version, recalc reactor positions if needed
+    });
+
+  </script>
+</body>
+</html>
